@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Free World Calendar — تقویم دنیای آزاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff9f0;
+    --card: #ffffff;
+    --green: #2ecc71;
+    --green-dark: #27ae60;
+    --red: #e74c3c;
+    --red-dark: #c0392b;
+    --text: #1a1a2e;
+    --muted: #6c757d;
+    --shadow: 0 4px 24px rgba(26,26,46,0.08);
+    --shadow-hover: 0 8px 32px rgba(26,26,46,0.15);
+    --radius: 16px;
+    --transition: 0.3s ease;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Vazirmatn', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* RTL adjustments */
+  body[dir="rtl"] { direction: rtl; text-align: right; }
+  body[dir="rtl"] .lang-toggle { left: 16px; right: auto; }
+  body[dir="rtl"] .stats-grid, body[dir="rtl"] .share-row { direction: rtl; }
+  body[dir="rtl"] .counter-row { direction: rtl; }
+  body[dir="rtl"] .counter-unit { direction: rtl; }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ── LANGUAGE TOGGLE ── */
+  .lang-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1000;
+    background: var(--card);
+    border: 2px solid var(--green);
+    color: var(--green);
+    font-family: 'Vazirmatn', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all var(--transition);
+    letter-spacing: 0.5px;
+  }
+  .lang-toggle:hover {
+    background: var(--green);
+    color: #fff;
+    box-shadow: var(--shadow-hover);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+  }
+
+  .flag-container {
+    margin: 0 auto 28px;
+    width: 200px;
+    height: 133px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flag-svg {
+    width: 200px;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 6px 28px rgba(0,0,0,0.22);
+    display: block;
+  }
+
+  .page-title {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .page-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    margin: 40px auto;
+    max-width: 300px;
+    border-radius: 2px;
+  }
+
+  /* ── DATE CARD ── */
+  .date-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 40px 36px;
+    text-align: center;
+    margin-bottom: 32px;
+    border-top: 5px solid var(--green);
+    transition: box-shadow var(--transition);
+  }
+  .date-card:hover { box-shadow: var(--shadow-hover); }
+
+  .date-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+
+  .date-main {
+    font-size: clamp(1.6rem, 5vw, 3rem);
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .date-gregorian {
+    font-size: 0.95rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* Pre-epoch message */
+  .epoch-message {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 40px 36px;
+    text-align: center;
+    margin-bottom: 32px;
+    border-top: 5px solid var(--green);
+  }
+  .epoch-message h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 12px; }
+  .countdown-to-epoch { font-size: 1.1rem; color: var(--muted); }
+
+  /* ── COUNTER ── */
+  .counter-card {
+    background: var(--text);
+    color: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 36px 24px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  .counter-headline {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--green);
+    margin-bottom: 24px;
+  }
+
+  .counter-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .counter-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 64px;
+  }
+
+  .counter-number {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    min-width: 2ch;
+    display: inline-block;
+  }
+
+  .counter-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .counter-sep {
+    font-size: 2rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.2);
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+
+  /* ── WHY CARD ── */
+  .why-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 36px;
+    margin-bottom: 32px;
+    transition: box-shadow var(--transition);
+  }
+  .why-card:hover { box-shadow: var(--shadow-hover); }
+
+  .card-headline {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+
+  .card-body {
+    font-size: 1rem;
+    color: #333;
+    line-height: 1.8;
+  }
+
+  /* ── STATS ── */
+  .stats-section { margin-bottom: 32px; }
+  .stats-section .section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  @media (min-width: 600px) {
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 16px;
+    text-align: center;
+    border-top: 4px solid var(--red);
+    transition: box-shadow var(--transition), transform var(--transition);
+  }
+  .stat-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+
+  .stat-number {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .stat-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  /* ── MOTTOS ── */
+  .motto-card {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    border-radius: var(--radius);
+    padding: 44px 36px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 8px 32px rgba(46,204,113,0.25);
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .motto-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(255,255,255,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .motto-text {
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    transition: opacity 0.6s ease;
+    position: relative;
+  }
+  .motto-text.fade-out { opacity: 0; }
+  .motto-text.fade-in  { opacity: 1; }
+
+  /* ── SHARE ── */
+  .share-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 36px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  .share-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .btn {
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 12px 24px;
+    border-radius: 50px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+    position: relative;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(46,204,113,0.35);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--green);
+    border-color: var(--green);
+  }
+  .btn-secondary:hover {
+    background: var(--green);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-weight: 500;
+  }
+  .tooltip.show { opacity: 1; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 48px 20px 24px;
+  }
+  .footer-text {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .footer-star {
+    color: var(--green);
+    margin: 12px 0;
+    font-size: 1.2rem;
+  }
+
+  /* Language visibility */
+  .en-text, .fa-text { transition: opacity 0.25s ease; }
+  body[data-lang="fa"] .en-text { display: none; }
+  body[data-lang="en"] .fa-text { display: none; }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .date-card, .why-card, .share-card { padding: 24px 18px; }
+    .counter-card { padding: 24px 12px; }
+    .motto-card { padding: 32px 20px; }
+    .counter-sep { display: none; }
+    .counter-unit { min-width: 52px; }
+  }
+</style>
+</head>
+<body data-lang="en">
+
+<!-- Language Toggle -->
+<button class="lang-toggle" onclick="toggleLanguage()" id="langBtn">فا</button>
+
+<!-- ── SECTION 1: HEADER ── -->
+<header class="header">
+  <div class="container">
+    <!-- Iranian Imperial Flag (Lion & Sun) — loaded from Wikimedia via img tag -->
+    <div class="flag-container">
+      <img
+        class="flag-svg"
+        src="Flag_of_Iran.svg"
+        alt="Iranian Imperial Flag with Lion and Sun"
+        onerror="this.style.display='none'; document.getElementById('flag-fallback').style.display='flex';"
+      />
+      <!-- Fallback: pure CSS tricolor if image fails to load -->
+      <div id="flag-fallback" style="display:none; width:120px; height:80px; border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.18); flex-direction:column;">
+        <div style="flex:1; background:#239F40;"></div>
+        <div style="flex:1; background:#fff; display:flex; align-items:center; justify-content:center; font-size:28px; line-height:1;">🦁</div>
+        <div style="flex:1; background:#DA0000;"></div>
+      </div>
+    </div>
+
+    <h1 class="page-title">
+      <span class="en-text">The Free World Calendar</span>
+      <span class="fa-text">تقویم دنیای آزاد</span>
+    </h1>
+    <p class="page-subtitle">
+      <span class="en-text">Year 1 of Freedom begins</span>
+      <span class="fa-text">سال اول آزادی آغاز شد</span>
+    </p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ── SECTION 2: TODAY'S FREE WORLD DATE ── -->
+  <div id="date-card-container">
+    <!-- Filled by JS -->
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ── SECTION 3: LIVE COUNTER ── -->
+  <div class="counter-card" id="counter-section">
+    <div class="counter-headline">
+      <span class="en-text">IT HAS BEEN</span>
+      <span class="fa-text">از آن روز گذشته است</span>
+    </div>
+    <div class="counter-row" id="counter-row">
+      <div class="counter-unit">
+        <span class="counter-number" id="cnt-years">0</span>
+        <span class="counter-label">
+          <span class="en-text">Years</span>
+          <span class="fa-text">سال</span>
+        </span>
+      </div>
+      <span class="counter-sep">:</span>
+      <div class="counter-unit">
+        <span class="counter-number" id="cnt-months">0</span>
+        <span class="counter-label">
+          <span class="en-text">Months</span>
+          <span class="fa-text">ماه</span>
+        </span>
+      </div>
+      <span class="counter-sep">:</span>
+      <div class="counter-unit">
+        <span class="counter-number" id="cnt-days">0</span>
+        <span class="counter-label">
+          <span class="en-text">Days</span>
+          <span class="fa-text">روز</span>
+        </span>
+      </div>
+      <span class="counter-sep">:</span>
+      <div class="counter-unit">
+        <span class="counter-number" id="cnt-hours">0</span>
+        <span class="counter-label">
+          <span class="en-text">Hours</span>
+          <span class="fa-text">ساعت</span>
+        </span>
+      </div>
+      <span class="counter-sep">:</span>
+      <div class="counter-unit">
+        <span class="counter-number" id="cnt-minutes">0</span>
+        <span class="counter-label">
+          <span class="en-text">Minutes</span>
+          <span class="fa-text">دقیقه</span>
+        </span>
+      </div>
+      <span class="counter-sep">:</span>
+      <div class="counter-unit">
+        <span class="counter-number" id="cnt-seconds">0</span>
+        <span class="counter-label">
+          <span class="en-text">Seconds</span>
+          <span class="fa-text">ثانیه</span>
+        </span>
+      </div>
+    </div>
+    <p style="margin-top:20px; font-size:0.8rem; color:rgba(255,255,255,0.4); letter-spacing:0.5px;">
+      <span class="en-text">since the world got rid of him.</span>
+      <span class="fa-text">از زمانی که جهان از شر او خلاص شد.</span>
+    </p>
+  </div>
+
+  <!-- ── SECTION 4: WHY THIS CALENDAR EXISTS ── -->
+  <div class="why-card">
+    <h2 class="card-headline">
+      <span class="en-text">Why We Mark This Day</span>
+      <span class="fa-text">چرا این روز را نشان می‌کنیم</span>
+    </h2>
+    <p class="card-body">
+      <span class="en-text">On February 28, 2026, Ali Khamenei — Supreme Leader of the Islamic Republic of Iran for over three decades — died. Under his rule, millions suffered: dissidents were executed, protesters were shot in the streets, and Iran became a prison for its own people. We created this calendar not out of hatred, but out of hope — to mark the first day the world became measurably freer.</span>
+      <span class="fa-text">در ۲۸ فوریه ۲۰۲۶، علی خامنه‌ای — رهبر عالی جمهوری اسلامی ایران برای بیش از سه دهه — درگذشت. در دوران حکومت او، میلیون‌ها نفر رنج کشیدند: مخالفان اعدام شدند، معترضان در خیابان‌ها کشته شدند و ایران به زندانی برای مردم خود تبدیل شد. ما این تقویم را نه از روی نفرت، بلکه از روی امید ساختیم — تا نخستین روزی را که جهان به‌طور محسوسی آزادتر شد، علامت‌گذاری کنیم.</span>
+    </p>
+  </div>
+
+  <!-- ── SECTION 5: VICTIM STATISTICS ── -->
+  <div class="stats-section">
+    <div class="section-title">
+      <span class="en-text">THE COST OF HIS RULE</span>
+      <span class="fa-text">هزینه حکومت او</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">40,000+</div>
+        <div class="stat-desc en-text">Killed in January 2026 protests (Jan 8–9)</div>
+        <div class="stat-desc fa-text">کشته‌شدگان در اعتراضات ژانویه ۲۰۲۶ (۸–۹ فروردین ۱۴۰۴)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">1,500+</div>
+        <div class="stat-desc en-text">Killed in the November 2019 uprising</div>
+        <div class="stat-desc fa-text">کشته‌شدگان در قیام آبان ۱۳۹۸</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">30,000+</div>
+        <div class="stat-desc en-text">Executed in the 1988 prison massacres</div>
+        <div class="stat-desc fa-text">اعدام‌شدگان در کشتار زندانیان ۱۳۶۷</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" style="font-size:1.4rem;">Decades</div>
+        <div class="stat-desc en-text">Of proxy wars, funding Hamas, Hezbollah, and regional terror</div>
+        <div class="stat-desc fa-text">دهه‌ها جنگ‌های نیابتی، حمایت از حماس، حزب‌الله و ترور منطقه‌ای</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 6: ROTATING MOTTOS ── -->
+  <div class="motto-card">
+    <div class="motto-text" id="motto-display"></div>
+  </div>
+
+  <!-- ── SECTION 7: SHARE ── -->
+  <div class="share-card">
+    <p class="card-headline" style="border:none; padding:0; margin:0; font-size:1rem; color:var(--muted); font-weight:500;">
+      <span class="en-text">Share this calendar</span>
+      <span class="fa-text">این تقویم را به اشتراک بگذارید</span>
+    </p>
+    <div class="share-row">
+      <button class="btn btn-primary" onclick="copyDate(this)">
+        <span class="en-text">Copy Today's Date</span>
+        <span class="fa-text">کپی تاریخ امروز</span>
+        <span class="tooltip" id="tooltip-copy">
+          <span class="en-text">Copied!</span>
+          <span class="fa-text">کپی شد!</span>
+        </span>
+      </button>
+      <button class="btn btn-secondary" onclick="sharePage(this)">
+        <span class="en-text">Share This Page</span>
+        <span class="fa-text">اشتراک‌گذاری این صفحه</span>
+        <span class="tooltip" id="tooltip-share">
+          <span class="en-text">Copied!</span>
+          <span class="fa-text">کپی شد!</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── SECTION 8: FOOTER ── -->
+<footer class="footer">
+  <div class="footer-star">✦</div>
+  <p class="footer-text en-text">In memory of all those who were silenced.</p>
+  <p class="footer-text fa-text">به یاد تمام کسانی که خاموش شدند.</p>
+</footer>
+
+<script>
+// ════════════════════════════════════════════
+// TRANSLATIONS
+// ════════════════════════════════════════════
+const TRANSLATIONS = {
+  en: {
+    langToggleLabel: 'فا',
+    todayLabel: 'Today is',
+    yearOf: 'Year',
+    ofFreedom: 'of Freedom',
+    gregorianLabel: 'Gregorian:',
+    dayZero: 'Day Zero — The world changed today.',
+    countdownLabel: 'Freedom arrives in',
+    months: [
+      'Freedom','Dawn','Justice','Dignity','Voice',
+      'Resistance','Truth','Light','Hope','Unity','Rebirth','Horizon'
+    ],
+    mottos: [
+      'The world is a better place.',
+      'Woman. Life. Freedom.',
+      'He silenced millions. History will not silence us.',
+      '40,000 souls in two days. Never forgotten.',
+      '#JavidShah — Long live the free people of Iran.'
+    ]
+  },
+  fa: {
+    langToggleLabel: 'EN',
+    todayLabel: 'امروز',
+    yearOf: 'سال',
+    ofFreedom: 'آزادی',
+    gregorianLabel: 'میلادی:',
+    dayZero: 'روز صفر — امروز جهان تغییر کرد.',
+    countdownLabel: 'آزادی فرا می‌رسد در',
+    months: [
+      'آزادی','سپیده‌دم','عدالت','کرامت','صدا',
+      'مقاومت','حقیقت','روشنایی','امید','وحدت','تولد دوباره','افق'
+    ],
+    mottos: [
+      'جهان جای بهتری است.',
+      'زن. زندگی. آزادی.',
+      'او میلیون‌ها نفر را خاموش کرد. تاریخ ما را خاموش نخواهد کرد.',
+      '۴۰٬۰۰۰ روح در دو روز. هرگز فراموش نمی‌شود.',
+      '#جاویدشاه — زنده باد مردم آزاد ایران.'
+    ]
+  }
+};
+
+// ════════════════════════════════════════════
+// CURRENT LANGUAGE STATE
+// ════════════════════════════════════════════
+let currentLang = 'en';
+
+// ════════════════════════════════════════════
+// EPOCH: Feb 28 2026 00:00:00 UTC
+// ════════════════════════════════════════════
+const EPOCH = new Date('2026-02-28T00:00:00Z');
+
+// Month lengths (mirroring Gregorian months March–February)
+// Month 12 (Horizon/Afq) is leap-year aware
+function getMonthLengths(year) {
+  // year here is the Free World year (starting 1 = Gregorian year 2026)
+  // Month 12 mirrors Feb of the corresponding Gregorian year
+  // Year 1 → mirrors Gregorian 2027 (Feb 2027), Year 2 → 2028, etc.
+  const gregYear = 2026 + year; // the February of that Free World year
+  const isLeap = (gregYear % 4 === 0 && gregYear % 100 !== 0) || (gregYear % 400 === 0);
+  return [31,30,31,30,31,31,30,31,30,31,31, isLeap ? 29 : 28];
+}
+
+// ════════════════════════════════════════════
+// calculateFreeWorldDate()
+// Returns { year, month, day, totalDays } from epoch
+// ════════════════════════════════════════════
+function calculateFreeWorldDate(now) {
+  const msElapsed = now - EPOCH;
+  if (msElapsed < 0) return null; // before epoch
+  if (msElapsed < 86400000) return { year: 0, month: 0, day: 0, totalDays: 0, isZero: true };
+
+  let totalDays = Math.floor(msElapsed / 86400000); // day 1 = first full day
+  // totalDays=1 means first day elapsed = Day 1 of Month 1 Year 1
+  let daysCounted = totalDays;
+
+  let year = 1;
+  // Advance through years
+  while (true) {
+    const lengths = getMonthLengths(year);
+    const daysInYear = lengths.reduce((a,b) => a+b, 0);
+    if (daysCounted <= daysInYear) break;
+    daysCounted -= daysInYear;
+    year++;
+  }
+
+  const lengths = getMonthLengths(year);
+  let month = 1;
+  for (let m = 0; m < 12; m++) {
+    if (daysCounted <= lengths[m]) {
+      month = m + 1;
+      break;
+    }
+    daysCounted -= lengths[m];
+    if (m === 11) { month = 12; daysCounted = lengths[11]; } // clamp
+  }
+
+  // Clamp day defensively
+  const maxDay = getMonthLengths(year)[month - 1];
+  const day = Math.min(daysCounted, maxDay);
+
+  return { year, month, day, totalDays };
+}
+
+// ════════════════════════════════════════════
+// renderDateCard()
+// ════════════════════════════════════════════
+function renderDateCard() {
+  const now = new Date();
+  const container = document.getElementById('date-card-container');
+  const fwd = calculateFreeWorldDate(now);
+  const t = TRANSLATIONS[currentLang];
+
+  // Format Gregorian date
+  const gregOptions = { year:'numeric', month:'long', day:'numeric' };
+  const gregStr = now.toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', gregOptions);
+
+  if (fwd === null) {
+    // Before epoch — show countdown
+    const msLeft = EPOCH - now;
+    const dLeft = Math.floor(msLeft / 86400000);
+    const hLeft = Math.floor((msLeft % 86400000) / 3600000);
+    const mLeft = Math.floor((msLeft % 3600000) / 60000);
+    const sLeft = Math.floor((msLeft % 60000) / 1000);
+    container.innerHTML = `
+      <div class="epoch-message">
+        <h2>${t.countdownLabel}</h2>
+        <div class="countdown-to-epoch" id="pre-epoch-counter">${dLeft}d ${hLeft}h ${mLeft}m ${sLeft}s</div>
+      </div>`;
+  } else if (fwd.isZero) {
+    container.innerHTML = `
+      <div class="date-card">
+        <div class="date-label">✦ FREE WORLD DATE</div>
+        <div class="date-main">${t.dayZero}</div>
+        <div class="date-gregorian">${t.gregorianLabel} ${gregStr}</div>
+      </div>`;
+  } else {
+    const monthName = t.months[fwd.month - 1];
+    const dateMain = currentLang === 'fa'
+      ? `${t.todayLabel}: ${toPersianNumerals(fwd.day)} ${monthName}  —  ${t.yearOf} ${toPersianNumerals(fwd.year)} ${t.ofFreedom}`
+      : `${t.todayLabel}: ${fwd.day} of ${monthName}  —  ${t.yearOf} ${fwd.year} ${t.ofFreedom}`;
+
+    container.innerHTML = `
+      <div class="date-card">
+        <div class="date-label">✦ FREE WORLD DATE ✦</div>
+        <div class="date-main">${dateMain}</div>
+        <div class="date-gregorian">${t.gregorianLabel} ${gregStr}</div>
+      </div>`;
+  }
+}
+
+// ════════════════════════════════════════════
+// toPersianNumerals() — convert ASCII digits
+// ════════════════════════════════════════════
+function toPersianNumerals(n) {
+  if (currentLang !== 'fa') return n;
+  return String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+}
+
+// ════════════════════════════════════════════
+// startLiveCounter()
+// Updates counter every second from EPOCH
+// ════════════════════════════════════════════
+function startLiveCounter() {
+  function updateCounter() {
+    const now = new Date();
+    let diff = now - EPOCH;
+    if (diff < 0) diff = 0;
+
+    const totalSec = Math.floor(diff / 1000);
+    const seconds  = totalSec % 60;
+    const totalMin = Math.floor(totalSec / 60);
+    const minutes  = totalMin % 60;
+    const totalHr  = Math.floor(totalMin / 60);
+    const hours    = totalHr % 24;
+    const totalDays= Math.floor(totalHr / 24);
+
+    // Approximate months/years from total days
+    let dRemain = totalDays;
+    let years = 0;
+    while (true) {
+      const diy = getMonthLengths(years + 1).reduce((a,b)=>a+b,0);
+      if (dRemain < diy) break;
+      dRemain -= diy;
+      years++;
+    }
+    let months = 0;
+    const mLens = getMonthLengths(years + 1);
+    for (let m = 0; m < 12; m++) {
+      if (dRemain < mLens[m]) { months = m; break; }
+      dRemain -= mLens[m];
+      if (m === 11) months = 11;
+    }
+    const days = dRemain;
+
+    const fmt = (n) => currentLang === 'fa' ? toPersianNumerals(String(n).padStart(2,'0')) : String(n).padStart(2,'0');
+
+    document.getElementById('cnt-years').textContent   = fmt(years);
+    document.getElementById('cnt-months').textContent  = fmt(months);
+    document.getElementById('cnt-days').textContent    = fmt(days);
+    document.getElementById('cnt-hours').textContent   = fmt(hours);
+    document.getElementById('cnt-minutes').textContent = fmt(minutes);
+    document.getElementById('cnt-seconds').textContent = fmt(seconds);
+  }
+
+  updateCounter();
+  setInterval(updateCounter, 1000);
+}
+
+// ════════════════════════════════════════════
+// Rotating mottos
+// ════════════════════════════════════════════
+let mottoIndex = 0;
+let mottoInterval = null;
+
+function startMottos() {
+  const el = document.getElementById('motto-display');
+
+  function showMotto() {
+    const t = TRANSLATIONS[currentLang];
+    el.classList.add('fade-out');
+    setTimeout(() => {
+      el.textContent = t.mottos[mottoIndex];
+      el.classList.remove('fade-out');
+      el.classList.add('fade-in');
+      mottoIndex = (mottoIndex + 1) % t.mottos.length;
+    }, 600);
+  }
+
+  // Show first immediately
+  el.textContent = TRANSLATIONS[currentLang].mottos[0];
+  mottoIndex = 1;
+  mottoInterval = setInterval(showMotto, 4000);
+}
+
+function refreshMotto() {
+  const el = document.getElementById('motto-display');
+  const t = TRANSLATIONS[currentLang];
+  const currentIdx = (mottoIndex === 0 ? t.mottos.length : mottoIndex) - 1;
+  el.textContent = t.mottos[currentIdx];
+}
+
+// ════════════════════════════════════════════
+// toggleLanguage()
+// ════════════════════════════════════════════
+function toggleLanguage() {
+  currentLang = currentLang === 'en' ? 'fa' : 'en';
+  const body = document.body;
+  body.setAttribute('data-lang', currentLang);
+  body.setAttribute('dir', currentLang === 'fa' ? 'rtl' : 'ltr');
+  body.setAttribute('lang', currentLang === 'fa' ? 'fa' : 'en');
+  document.getElementById('langBtn').textContent = TRANSLATIONS[currentLang].langToggleLabel;
+  renderDateCard();
+  refreshMotto();
+}
+
+// ════════════════════════════════════════════
+// getShareText() — for clipboard copy
+// ════════════════════════════════════════════
+function getShareText() {
+  const now = new Date();
+  const fwd = calculateFreeWorldDate(now);
+  const t = TRANSLATIONS[currentLang];
+  if (!fwd || fwd.isZero) return t.dayZero + ' #JavidShah';
+  const monthName = t.months[fwd.month - 1];
+  if (currentLang === 'fa') {
+    return `امروز در تقویم دنیای آزاد: ${toPersianNumerals(fwd.day)} ${monthName}، سال ${toPersianNumerals(fwd.year)} آزادی. #جاویدشاه`;
+  }
+  return `Today in the Free World Calendar: ${fwd.day} of ${monthName}, Year ${fwd.year} of Freedom. #JavidShah`;
+}
+
+// ════════════════════════════════════════════
+// copyToClipboard() — with fallback
+// ════════════════════════════════════════════
+function copyToClipboard(text, callback) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(callback).catch(() => fallbackCopy(text, callback));
+  } else {
+    fallbackCopy(text, callback);
+  }
+}
+
+function fallbackCopy(text, callback) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0;';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); callback(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+// ════════════════════════════════════════════
+// showTooltip() — temporary "Copied!" display
+// ════════════════════════════════════════════
+function showTooltip(tooltipId) {
+  const tip = document.getElementById(tooltipId);
+  tip.classList.add('show');
+  setTimeout(() => tip.classList.remove('show'), 2000);
+}
+
+// ════════════════════════════════════════════
+// copyDate() — button handler
+// ════════════════════════════════════════════
+function copyDate(btn) {
+  const text = getShareText();
+  copyToClipboard(text, () => showTooltip('tooltip-copy'));
+}
+
+// ════════════════════════════════════════════
+// sharePage() — with navigator.share fallback
+// ════════════════════════════════════════════
+function sharePage(btn) {
+  const url = window.location.href;
+  const title = currentLang === 'fa' ? 'تقویم دنیای آزاد' : 'The Free World Calendar';
+  const text = getShareText();
+
+  if (navigator.share) {
+    navigator.share({ title, text, url }).catch(() => {
+      copyToClipboard(url, () => showTooltip('tooltip-share'));
+    });
+  } else {
+    copyToClipboard(url, () => showTooltip('tooltip-share'));
+  }
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  renderDateCard();
+  startLiveCounter();
+  startMottos();
+});
+</script>
+</body>
+</html>
