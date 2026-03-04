@@ -410,6 +410,139 @@
   }
   .tooltip.show { opacity: 1; }
 
+  /* ── FULL YEAR CALENDAR ── */
+  .calendar-toggle-wrap { margin-bottom: 32px; }
+
+  .calendar-toggle-btn {
+    width: 100%;
+    background: var(--card);
+    border: 2px solid var(--green);
+    color: var(--green);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 14px 24px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.3px;
+    box-shadow: var(--shadow);
+  }
+  .calendar-toggle-btn:hover { background: var(--green); color: #fff; box-shadow: var(--shadow-hover); }
+  .calendar-toggle-btn.open  { border-radius: var(--radius) var(--radius) 0 0; border-bottom-color: #f0f0f0; background: var(--green); color: #fff; }
+
+  .cal-chevron { display: inline-block; transition: transform 0.3s ease; }
+  .calendar-toggle-btn.open .cal-chevron { transform: rotate(180deg); }
+
+  .calendar-panel {
+    display: none;
+    background: var(--card);
+    border: 2px solid var(--green);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 28px 20px 32px;
+    animation: slideDown 0.35s ease;
+    margin-bottom: 32px;
+  }
+  .calendar-panel.open { display: block; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .cal-year-label {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 600px) { .cal-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+  @media (max-width: 380px) { .cal-grid { grid-template-columns: 1fr; } }
+
+  .cal-month {
+    border: 1.5px solid #f0f0f0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .cal-month.current-month {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(46,204,113,0.18);
+  }
+
+  .cal-month-name {
+    background: #f5f5f5;
+    color: var(--text);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 7px 4px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .cal-month.current-month .cal-month-name {
+    background: var(--green);
+    color: #fff;
+  }
+
+  .cal-dow-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: #fafafa;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .cal-dow {
+    font-size: 0.55rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--muted);
+    padding: 4px 0;
+    text-transform: uppercase;
+  }
+
+  .cal-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 4px 3px;
+    gap: 1px;
+  }
+
+  .cal-day {
+    font-size: 0.65rem;
+    text-align: center;
+    padding: 3px 1px;
+    border-radius: 5px;
+    color: var(--text);
+    line-height: 1.8;
+  }
+  .cal-day.empty  { visibility: hidden; }
+  .cal-day.past   { color: #ccc; }
+  .cal-day.today  {
+    background: var(--green);
+    color: #fff;
+    font-weight: 900;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
   /* ── FOOTER ── */
   .footer {
     text-align: center;
@@ -594,6 +727,20 @@
     <div class="motto-text" id="motto-display"></div>
   </div>
 
+
+  <!-- ── SECTION 6b: FULL YEAR CALENDAR (expandable) ── -->
+  <div class="calendar-toggle-wrap">
+    <button class="calendar-toggle-btn" id="cal-toggle-btn" onclick="toggleCalendar()">
+      <span class="en-text">View Full Year Calendar</span>
+      <span class="fa-text">مشاهده تقویم کامل سال</span>
+      <span class="cal-chevron">&#9660;</span>
+    </button>
+    <div class="calendar-panel" id="cal-panel">
+      <div class="cal-year-label" id="cal-year-label"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+  </div>
+
   <!-- ── SECTION 7: SHARE ── -->
   <div class="share-card">
     <p class="card-headline" style="border:none; padding:0; margin:0; font-size:1rem; color:var(--muted); font-weight:500;">
@@ -659,7 +806,7 @@ const TRANSLATIONS = {
     todayLabel: 'امروز',
     yearOf: 'سال',
     ofFreedom: 'آزادی',
-    gregorianLabel: 'شمسی:',
+    gregorianLabel: 'میلادی:',
     dayZero: 'روز صفر — امروز جهان تغییر کرد.',
     countdownLabel: 'آزادی فرا می‌رسد در',
     months: [
@@ -670,7 +817,7 @@ const TRANSLATIONS = {
       'جهان جای بهتری است.',
       'زن. زندگی. آزادی.',
       'او میلیون‌ها نفر را خاموش کرد. تاریخ ما را خاموش نخواهد کرد.',
-      '۴۰٬۰۰۰ روح در دو روز. هرگز فراموش نمی‌شود.',
+      '۴۰٬۰۰۰ نفر در دو روز. هرگز فراموش نمی‌شود.',
       '#جاویدشاه — زنده باد مردم آزاد ایران.'
     ]
   }
@@ -888,6 +1035,10 @@ function toggleLanguage() {
   document.getElementById('langBtn').textContent = TRANSLATIONS[currentLang].langToggleLabel;
   renderDateCard();
   refreshMotto();
+  // Re-render calendar if it's currently open
+  if (document.getElementById('cal-panel').classList.contains('open')) {
+    renderFullCalendar();
+  }
 }
 
 // ════════════════════════════════════════════
@@ -961,6 +1112,112 @@ function sharePage(btn) {
   }
 }
 
+
+// ════════════════════════════════════════════
+// FULL YEAR CALENDAR
+// ════════════════════════════════════════════
+
+// Day-of-week offset: March 1 2026 (Day 1 of the Free World Calendar) = Sunday = 0
+// We'll calculate the actual weekday for any Free World date by mapping to Gregorian
+const DOW_EN = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+const DOW_FA = ['ی','د','س','چ','پ','ج','ش']; // Yekshanbeh..Shanbeh — Sun-first for consistency
+
+function getFreeWorldDayOfWeek(fwYear, fwMonth, fwDay) {
+  // Convert Free World date to Gregorian, then get day of week
+  // FW Month 1 Day 1 Year 1 = March 1 2026
+  const EPOCH_DATE = new Date('2026-03-01T00:00:00Z');
+  let totalDays = 0;
+  for (let y = 1; y < fwYear; y++) {
+    totalDays += getMonthLengths(y).reduce((a,b) => a+b, 0);
+  }
+  const mLens = getMonthLengths(fwYear);
+  for (let m = 0; m < fwMonth - 1; m++) totalDays += mLens[m];
+  totalDays += fwDay - 1;
+  const d = new Date(EPOCH_DATE.getTime() + totalDays * 86400000);
+  return d.getUTCDay(); // 0=Sun
+}
+
+function toggleCalendar() {
+  const btn   = document.getElementById('cal-toggle-btn');
+  const panel = document.getElementById('cal-panel');
+  const isOpen = panel.classList.contains('open');
+  if (isOpen) {
+    panel.classList.remove('open');
+    btn.classList.remove('open');
+  } else {
+    panel.classList.add('open');
+    btn.classList.add('open');
+    renderFullCalendar();
+  }
+}
+
+function renderFullCalendar() {
+  const now  = new Date();
+  const fwd  = calculateFreeWorldDate(now);
+  if (!fwd || fwd.isZero) return;
+
+  const t    = TRANSLATIONS[currentLang];
+  const grid = document.getElementById('cal-grid');
+  const lbl  = document.getElementById('cal-year-label');
+
+  lbl.textContent = currentLang === 'fa'
+    ? 'سال ' + toPersianNumerals(fwd.year) + ' آزادی'
+    : 'Year ' + fwd.year + ' of Freedom';
+
+  const mLens = getMonthLengths(fwd.year);
+  const dowLabels = currentLang === 'fa' ? DOW_FA : DOW_EN;
+  grid.innerHTML = '';
+
+  for (let m = 1; m <= 12; m++) {
+    const isCurrentMonth = (m === fwd.month);
+    const daysInMonth    = mLens[m - 1];
+    const firstDow       = getFreeWorldDayOfWeek(fwd.year, m, 1); // 0=Sun
+
+    const monthDiv = document.createElement('div');
+    monthDiv.className = 'cal-month' + (isCurrentMonth ? ' current-month' : '');
+
+    // Month name header
+    const nameDiv = document.createElement('div');
+    nameDiv.className = 'cal-month-name';
+    nameDiv.textContent = t.months[m - 1];
+    monthDiv.appendChild(nameDiv);
+
+    // Day-of-week row
+    const dowRow = document.createElement('div');
+    dowRow.className = 'cal-dow-row';
+    dowLabels.forEach(d => {
+      const cell = document.createElement('div');
+      cell.className = 'cal-dow';
+      cell.textContent = d;
+      dowRow.appendChild(cell);
+    });
+    monthDiv.appendChild(dowRow);
+
+    // Days grid
+    const daysGrid = document.createElement('div');
+    daysGrid.className = 'cal-days-grid';
+
+    // Empty cells before day 1
+    for (let i = 0; i < firstDow; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'cal-day empty';
+      empty.textContent = '.';
+      daysGrid.appendChild(empty);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const cell = document.createElement('div');
+      const isToday   = isCurrentMonth && day === fwd.day;
+      const isPast    = (m < fwd.month) || (isCurrentMonth && day < fwd.day);
+      cell.className  = 'cal-day' + (isToday ? ' today' : isPast ? ' past' : '');
+      cell.textContent = currentLang === 'fa' ? toPersianNumerals(day) : day;
+      daysGrid.appendChild(cell);
+    }
+
+    monthDiv.appendChild(daysGrid);
+    grid.appendChild(monthDiv);
+  }
+}
 // ════════════════════════════════════════════
 // INIT
 // ════════════════════════════════════════════
